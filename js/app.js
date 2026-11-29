@@ -1,4 +1,5 @@
 // Kronos — application. État unique, rendu complet à chaque changement (l'app est petite).
+import * as native from './native.js';
 import { h, icon } from './ui/dom.js';
 import * as store from './data/store.js';
 import * as M from './data/model.js';
@@ -13,7 +14,7 @@ import { renderTar } from './ui/tar.js';
 import { profileSheet, meteoSheet, shotsSheet, confirmSheet } from './ui/sheets.js';
 import { onboardingOverlay, helpSheet } from './ui/aide.js';
 
-const VERSION = '0.15.1';
+const VERSION = '0.16.0';
 
 export const app = {
   state: M.defaultState(),
@@ -100,11 +101,18 @@ export function cranInfo(s, args, gun, d) {
 
 /* ---------- Écran toujours allumé (Wake Lock) ---------- */
 async function requestWake() {
-  if (!app.state.settings.wakeLock || (app.view !== 'tir' && app.view !== 'tar') || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+  if (!app.state.settings.wakeLock || (app.view !== 'tir' && app.view !== 'tar') || document.visibilityState !== 'visible') return;
   if (app.wake) return;
+  // app Android : écran allumé natif (la vue web n'a pas navigator.wakeLock)
+  if (native.isNative) { if (await native.keepAwake(true)) app.wake = { native: true }; return; }
+  if (!('wakeLock' in navigator)) return;
   try { app.wake = await navigator.wakeLock.request('screen'); app.wake.addEventListener('release', () => { app.wake = null; }); } catch (e) { app.wake = null; }
 }
-function releaseWake() { if (app.wake) { app.wake.release().catch(() => {}); app.wake = null; } }
+function releaseWake() {
+  if (!app.wake) return;
+  if (app.wake.native) native.keepAwake(false); else app.wake.release().catch(() => {});
+  app.wake = null;
+}
 
 /* ---------- Rendu ---------- */
 const TABS = [['tir', 'Tir'], ['tar', 'TAR'], ['table', 'Table'], ['armes', 'Armes'], ['reglages', 'Réglages']];
@@ -176,7 +184,17 @@ export async function start() {
   requestWake();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') requestWake(); else flushSave(); });
   window.addEventListener('pagehide', flushSave);
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') setupUpdates();
+  // app Android : pas de service worker (fichiers embarqués, mises à jour par Google Play), bouton retour géré
+  if (native.isNative) native.installNative(backButton);
+  else if ('serviceWorker' in navigator && location.protocol !== 'file:') setupUpdates();
+}
+
+/** Bouton retour d'Android : ferme le panneau ouvert, puis revient à l'écran Tir ; false = quitter l'app. */
+function backButton() {
+  if (app.sheet) { closeSheet(); return true; }
+  if (app.view === 'armes' && app.armeId) { ui({ armeId: null }); return true; }
+  if (app.view !== 'tir') { ui({ view: 'tir', armeId: null }); requestWake(); return true; }
+  return false;
 }
 
 /* ---------- Mises à jour : proposées par un bandeau, jamais imposées ---------- */

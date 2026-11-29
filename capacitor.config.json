@@ -1,0 +1,13 @@
+{
+  "appId": "io.github.helmet_legend.kronos",
+  "appName": "Kronos",
+  "webDir": "www-native",
+  "server": { "androidScheme": "https" },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover", "style": "DARK" }
+  }
+}

@@ -4,6 +4,7 @@ import { app, set, toast, confirm, openSheet, closeSheet, requestWake, releaseWa
 import { frame, field } from './sheets.js';
 import { encryptBackup, decryptBackup, isEncrypted, cryptoAvailable } from '../data/crypto.js';
 import { dateFr } from './format.js';
+import { isNative, saveTextFile } from '../native.js';
 
 const setSettings = (o) => set((s) => ({ ...s, settings: { ...s.settings, ...o } }));
 
@@ -49,7 +50,8 @@ function exportSheet() {
       const plain = M.makeBackup(app.state);
       const text = pw ? await encryptBackup(plain, pw, { schema: M.SCHEMA, exportedAt: new Date().toISOString() }) : plain;
       const name = 'kronos-sauvegarde-' + M.todayIso() + (pw ? '-chiffree' : '') + '.json';
-      if (share) {
+      if (isNative) await saveTextFile(name, text);
+      else if (share) {
         const file = new File([text], name, { type: 'application/json' });
         await navigator.share({ files: [file], title: 'Sauvegarde Kronos' });
       } else download(name, text);
@@ -60,13 +62,13 @@ function exportSheet() {
       if (e && e.name !== 'AbortError') err.textContent = e.message || 'Export impossible';
     }
   };
-  const canShare = typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files: [new File(['{}'], 'k.json', { type: 'application/json' })] });
+  const canShare = !isNative && typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files: [new File(['{}'], 'k.json', { type: 'application/json' })] });
   return frame('Exporter une sauvegarde',
     h('p', { style: { margin: '0', fontSize: '14px', lineHeight: '1.5' } }, 'Le fichier contient toutes vos armes, munitions, compteurs, séances et recalages. Avec un mot de passe, il est chiffré (AES-GCM 256 bits).'),
     cryptoAvailable() ? [p1.el, p2.el] : h('div', { class: 'notice' }, 'Chiffrement indisponible dans ce navigateur : export en clair seulement.'),
     err,
     h('div', { class: canShare ? 'grid2' : '' },
-      h('button', { class: 'btn primary block', onClick: (e) => go(e.currentTarget, false) }, 'Télécharger'),
+      h('button', { class: 'btn primary block', onClick: (e) => go(e.currentTarget, false) }, isNative ? 'Enregistrer ou partager' : 'Télécharger'),
       canShare ? h('button', { class: 'btn block', onClick: (e) => go(e.currentTarget, true) }, 'Partager') : null));
 }
 
@@ -88,7 +90,7 @@ export function renderReglages() {
     e.target.value = '';
     if (isEncrypted(text)) openSheet('password', () => passwordSheet(text)); else offerRestore(text);
   } });
-  const wakeOk = typeof navigator !== 'undefined' && 'wakeLock' in navigator;
+  const wakeOk = isNative || (typeof navigator !== 'undefined' && 'wakeLock' in navigator);
 
   return h('main', null,
     h('section', { class: 'card' },
@@ -122,7 +124,7 @@ export function renderReglages() {
 
     h('section', { class: 'card' },
       h('div', { class: 'label', style: { marginBottom: '6px' } }, 'À propos'),
-      h('p', { style: { fontSize: '13px', margin: '0', lineHeight: '1.5' } }, 'Kronos ' + app.version + ' · fonctionne hors ligne une fois installé (menu du navigateur → « Ajouter à l’écran d’accueil »).'),
+      h('p', { style: { fontSize: '13px', margin: '0', lineHeight: '1.5' } }, 'Kronos ' + app.version + (isNative ? ' · application Android, fonctionne entièrement hors ligne.' : ' · fonctionne hors ligne une fois installé (menu du navigateur → « Ajouter à l’écran d’accueil »).')),
       h('p', { class: 'muted', style: { fontSize: '12px', margin: '6px 0 0' } }, 'Météo : Open-Meteo.com (CC BY 4.0), usage non commercial.'),
       h('p', { style: { fontSize: '13px', margin: '8px 0 0' } }, h('a', { href: 'confidentialite.html', target: '_blank', rel: 'noopener', style: { color: 'var(--cyan)' } }, 'Politique de confidentialité'))),
 

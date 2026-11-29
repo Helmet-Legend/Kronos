@@ -110,7 +110,9 @@ Réponses proposées. Relisez chaque question au moment de remplir : les intitul
 
 ---
 
-## 3. Fabriquer l'application Android (PWABuilder)
+## 3. Fabriquer l'application Android (PWABuilder, première version seulement)
+
+> Depuis la version 0.16.0, Kronos est une app Android native (Capacitor), construite par GitHub : voir la partie 5. Cette partie reste pour mémoire : elle a servi à créer la clé d'importation et la version 1.
 
 1. Ouvrir https://www.pwabuilder.com, saisir `https://helmet-legend.github.io/Kronos/`, puis « Package for stores », « Android », « Generate Package ».
 2. Options :
@@ -159,3 +161,32 @@ Vos remarques (calculs, données d'armes, affichage) m'aident beaucoup.
 
 Merci !
 ```
+
+## 5. App Android native (Capacitor), depuis la version 0.16.0
+
+Kronos est embarqué dans une app Android native (même nom de package, même clé d'importation que la version PWABuilder). Pourquoi : les services de testeurs refusent les apps PWABuilder et Bubblewrap, l'activité des testeurs est mieux comptée, plus de barre d'adresse.
+
+Le paquet est construit par GitHub : onglet **Actions** › **App Android (paquet Google Play)** › **Run workflow** (ou à chaque modification de l'app sur `main`). Le version code vaut 10 + le numéro du passage : il augmente tout seul.
+
+### Déposer la clé une fois (secrets du dépôt)
+
+Il faut les fichiers du ZIP de PWABuilder : `signing.keystore` et `signing-key-info.txt`.
+
+1. Convertir la clé en texte (base64) :
+   - Windows (PowerShell) : `[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\chemin\vers\signing.keystore")) | Set-Clipboard`
+   - Mac : `base64 -i signing.keystore | pbcopy`
+2. GitHub, dépôt Kronos › **Settings** › **Secrets and variables** › **Actions** › **New repository secret**, quatre secrets :
+   - `ANDROID_KEYSTORE_BASE64` : le texte copié à l'étape 1 ;
+   - `ANDROID_KEYSTORE_PASSWORD` : « Key store password » de `signing-key-info.txt` ;
+   - `ANDROID_KEY_ALIAS` : « Key alias » ;
+   - `ANDROID_KEY_PASSWORD` : « Key password ».
+3. **Actions** › **App Android** › **Run workflow**. Le journal « Diagnostic de la clé » doit afficher « Keystore : ouverture OK », « Alias : trouvé » et l'empreinte `1F:06:67:…:19:52`, sans jamais montrer de secret.
+4. En bas de la page du passage, **Artifacts** : télécharger le ZIP, qui contient le `.aab` à envoyer dans la Play Console (Tests internes d'abord, puis Tests fermés) et un `.apk` installable directement.
+
+### Différences avec la version PWABuilder
+
+- Chaque nouvelle version de Kronos demande un nouveau paquet envoyé dans la Play Console (le site, lui, se met à jour seul).
+- L'app a son propre stockage : exporter une sauvegarde depuis l'ancienne version et l'importer dans la nouvelle.
+- Fonctions natives (`js/native.js`) : écran allumé, enregistrement des sauvegardes par la feuille de partage, liens ouverts dans un onglet Chrome intégré, bouton retour qui ferme d'abord le panneau ouvert.
+- Autorisations : Internet et localisation (météo automatique, sur demande). Pas d'autorisation appareil photo.
+- Question des services de testeurs « Was your app built using PWABuilder or Bubblewrap? » : **No**.
