@@ -74,6 +74,9 @@ tests/                                    tests automatiques
 
 ## Google Play
 
+Depuis la version 0.16.0, l'app Android est native (Capacitor) : elle embarque le site tel quel et ajoute l'écran allumé, l'enregistrement des sauvegardes et le bouton retour d'Android (`js/native.js`). Le paquet est construit par GitHub Actions (`.github/workflows/android.yml`). Le site reste sans dépendance ; `package.json` ne sert qu'à construire l'app Android.
+
+
 Le dossier `store/` contient la fiche du Play Store, les réponses aux formulaires de Google, les captures et l'image de présentation, ainsi que la marche à suivre (PWABuilder, test fermé). Politique de confidentialité : `confidentialite.html`.
 
 ## Mentions
