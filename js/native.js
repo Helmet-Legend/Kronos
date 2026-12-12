@@ -9,6 +9,9 @@ export const isNative = !!(C && typeof C.isNativePlatform === 'function' && C.is
 /** Adresse publique du site : les pages ouvertes depuis l'app (confidentialité…) y sont lues à jour. */
 export const PUBLIC_ORIGIN = 'https://helmet-legend.github.io/Kronos/';
 
+/** Fiche de l'app sur Google Play (pour la noter). */
+export const PLAY_URL = 'https://play.google.com/store/apps/details?id=io.github.helmet_legend.kronos';
+
 const reg = (W.capacitorExports && W.capacitorExports.registerPlugin) || (C && C.registerPlugin);
 const plugins = {};
 /** Module natif par son nom (KeepAwake, Browser, Filesystem, Share, App), ou null sur le site. */
@@ -31,6 +34,21 @@ export async function openExternal(url) {
   W.open(url, '_blank', 'noopener');
 }
 
+/**
+ * Ouvre la fiche Google Play pour noter l'app. Dans l'app, la navigation vers une autre adresse est confiée
+ * à Android (Capacitor lance un ACTION_VIEW) : l'app Play Store prend la main, sinon le navigateur.
+ */
+export function openPlayStore() {
+  if (isNative) location.href = PLAY_URL;
+  else W.open(PLAY_URL, '_blank', 'noopener');
+}
+
+/** Met l'app en arrière-plan (comme le bouton Accueil) ; elle garde son état. */
+export function minimizeApp() {
+  const app = plugin('App');
+  if (app) app.minimizeApp();
+}
+
 /** Enregistre un fichier texte : feuille de partage Android (Fichiers, Drive, e-mail…). */
 export async function saveTextFile(name, text) {
   const fs = plugin('Filesystem'), share = plugin('Share');
@@ -42,7 +60,7 @@ export async function saveTextFile(name, text) {
 /**
  * Comportements propres à l'app Android, installés une fois au démarrage :
  * - liens vers une autre page (site externe, page de confidentialité) ouverts dans un onglet Chrome intégré ;
- * - bouton retour : ferme d'abord ce qui est ouvert (onBack renvoie true), sinon met l'app en arrière-plan.
+ * - bouton retour : confié à onBack (fermer un panneau, revenir à Tir, demander un second appui avant de quitter).
  */
 export function installNative(onBack) {
   if (!isNative) return;
@@ -58,5 +76,5 @@ export function installNative(onBack) {
     openExternal(local ? PUBLIC_ORIGIN + u.pathname.replace(/^\//, '') : u.href);
   }, true);
   const app = plugin('App');
-  if (app) app.addListener('backButton', () => { if (!onBack()) app.minimizeApp(); });
+  if (app) app.addListener('backButton', () => onBack());
 }

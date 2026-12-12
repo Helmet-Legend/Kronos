@@ -14,7 +14,7 @@ import { renderTar } from './ui/tar.js';
 import { profileSheet, meteoSheet, shotsSheet, confirmSheet } from './ui/sheets.js';
 import { onboardingOverlay, helpSheet } from './ui/aide.js';
 
-const VERSION = '0.16.0';
+const VERSION = '0.17.0';
 
 export const app = {
   state: M.defaultState(),
@@ -189,12 +189,18 @@ export async function start() {
   else if ('serviceWorker' in navigator && location.protocol !== 'file:') setupUpdates();
 }
 
-/** Bouton retour d'Android : ferme le panneau ouvert, puis revient à l'écran Tir ; false = quitter l'app. */
+/** Bouton retour d'Android : ferme le panneau ouvert, puis revient à l'écran Tir, puis quitte au second appui. */
+const EXIT_WINDOW = 2000;
+let lastBack = 0;
 function backButton() {
-  if (app.sheet) { closeSheet(); return true; }
-  if (app.view === 'armes' && app.armeId) { ui({ armeId: null }); return true; }
-  if (app.view !== 'tir') { ui({ view: 'tir', armeId: null }); requestWake(); return true; }
-  return false;
+  if (app.sheet) { closeSheet(); return; }
+  if (app.match && (!app.match.paused || app.match.countdown)) { toast('Épreuve en cours : mettez le chrono en pause avant de quitter'); return; }
+  if (app.view === 'armes' && app.armeId) { ui({ armeId: null }); return; }
+  if (app.view !== 'tir') { ui({ view: 'tir', armeId: null }); requestWake(); return; }
+  const now = Date.now();
+  if (now - lastBack < EXIT_WINDOW) { lastBack = 0; flushSave(); native.minimizeApp(); return; }
+  lastBack = now;
+  toast('Appuyez encore une fois pour quitter');
 }
 
 /* ---------- Mises à jour : proposées par un bandeau, jamais imposées ---------- */

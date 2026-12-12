@@ -4,7 +4,7 @@ import { app, set, toast, confirm, openSheet, closeSheet, requestWake, releaseWa
 import { frame, field } from './sheets.js';
 import { encryptBackup, decryptBackup, isEncrypted, cryptoAvailable } from '../data/crypto.js';
 import { dateFr } from './format.js';
-import { isNative, saveTextFile } from '../native.js';
+import { isNative, saveTextFile, openPlayStore } from '../native.js';
 
 const setSettings = (o) => set((s) => ({ ...s, settings: { ...s.settings, ...o } }));
 
@@ -126,7 +126,9 @@ export function renderReglages() {
       h('div', { class: 'label', style: { marginBottom: '6px' } }, 'À propos'),
       h('p', { style: { fontSize: '13px', margin: '0', lineHeight: '1.5' } }, 'Kronos ' + app.version + (isNative ? ' · application Android, fonctionne entièrement hors ligne.' : ' · fonctionne hors ligne une fois installé (menu du navigateur → « Ajouter à l’écran d’accueil »).')),
       h('p', { class: 'muted', style: { fontSize: '12px', margin: '6px 0 0' } }, 'Météo : Open-Meteo.com (CC BY 4.0), usage non commercial.'),
-      h('p', { style: { fontSize: '13px', margin: '8px 0 0' } }, h('a', { href: 'confidentialite.html', target: '_blank', rel: 'noopener', style: { color: 'var(--cyan)' } }, 'Politique de confidentialité'))),
+      h('p', { style: { fontSize: '13px', margin: '8px 0 0' } }, h('a', { href: 'confidentialite.html', target: '_blank', rel: 'noopener', style: { color: 'var(--cyan)' } }, 'Politique de confidentialité')),
+      isNative ? h('button', { class: 'btn block', style: { marginTop: '10px' }, onClick: openPlayStore }, '★ Noter Kronos sur Google Play') : null,
+      isNative ? h('p', { class: 'muted', style: { fontSize: '12px', margin: '6px 0 0', lineHeight: '1.45' } }, 'Une remarque, un bug, une arme ou une munition à ajouter ? Laissez un avis sur la fiche : chaque message est lu.') : null),
 
     h('button', { class: 'btn danger block', onClick: () => confirm({ title: 'Tout effacer ?', text: 'Armes, munitions, compteurs et réglages seront remplacés par les exemples de départ. Exportez une sauvegarde avant.', ok: 'Tout effacer', danger: true, onOk: () => { app.armeId = null; set(() => M.defaultState()); toast('Données réinitialisées'); } }) }, 'Réinitialiser l’application'));
 }

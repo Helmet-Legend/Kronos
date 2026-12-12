@@ -4,7 +4,7 @@ Tout ce qu'il faut pour publier Kronos en test fermé : textes à copier dans la
 
 Fichiers dans ce dossier :
 - `image-presentation.png` (1024 × 500, « Image de présentation »), source : `image-presentation.html`
-- `captures/1-tir.png` à `captures/5-tir-nuit.png` (1080 × 1920, « Captures d'écran du téléphone »)
+- `captures-titrees/1-tir.png` à `5-tir-nuit.png` (1080 × 1920, « Captures d'écran du téléphone », avec un titre sur chacune, depuis la v0.17.0) ; régénérées par `python3 captures-titres.py` à partir des captures brutes de `captures/`
 - Icône 512 × 512 : `../icons/icon-512.png`
 - Politique de confidentialité : https://helmet-legend.github.io/Kronos/confidentialite.html
 
@@ -190,3 +190,40 @@ Il faut les fichiers du ZIP de PWABuilder : `signing.keystore` et `signing-key-i
 - Fonctions natives (`js/native.js`) : écran allumé, enregistrement des sauvegardes par la feuille de partage, liens ouverts dans un onglet Chrome intégré, bouton retour qui ferme d'abord le panneau ouvert.
 - Autorisations : Internet et localisation (météo automatique, sur demande). Pas d'autorisation appareil photo.
 - Question des services de testeurs « Was your app built using PWABuilder or Bubblewrap? » : **No**.
+
+## 6. Retours du test fermé et demande d'accès à la production
+
+### Rapport du service de testeurs (reçu le 12/12/2026)
+
+Aucun plantage ni bug sur les appareils testés. Suggestions et suite donnée :
+
+| Suggestion | Suite |
+|---|---|
+| Visite guidée au premier lancement | Existe depuis la v0.8.0 (accueil en 3 étapes avec « Passer », bulles d'aide, « Revoir l'accueil » dans Réglages). |
+| Captures Play Store plus explicites | v0.17.0 : captures avec titre (`captures-titrees/`). |
+| Bouton « Noter l'app » | v0.17.0 : « ★ Noter Kronos sur Google Play » dans Réglages › À propos (app Android seulement). |
+| Confirmation avant de quitter | v0.17.0 : « Appuyez encore une fois pour quitter » au premier appui sur Retour depuis l'écran Tir ; pendant une épreuve chronométrée en cours, Retour ne quitte pas. |
+| Plusieurs langues | Reporté : l'app suit les règlements français (TAR, FFTir) ; l'anglais est à l'étude. |
+
+### Réponses au questionnaire « Demander l'accès à la production »
+
+Le service fournit des réponses toutes faites, mais certaines ne sont pas vraies pour Kronos (sondages, multilingue « fait », 10 000 à 100 000 installations). Google lit ce formulaire : n'y mettre que ce qui est vrai. Réponses proposées :
+
+1. **Comment avez-vous recruté les testeurs ?**
+   J'ai fait appel à un service de test payant (Testers Community) pour réunir au moins 12 testeurs pendant 14 jours sur des appareils variés, et j'ai moi-même utilisé l'application au stand de tir sur mon téléphone pendant toute la durée du test.
+2. **Facilité de recrutement** : Facile.
+3. **Engagement des testeurs**
+   Les testeurs ont installé et utilisé l'application pendant toute la durée du test, sur plusieurs appareils et versions d'Android. Ils ont parcouru les écrans principaux (calcul des corrections, table de tir, épreuves TAR chronométrées, fiches d'armes, réglages) et remis un rapport écrit détaillé.
+4. **Résumé des retours et mode de collecte**
+   Les retours ont été rassemblés dans un rapport écrit remis par le service de test à la fin du test. Aucun plantage ni bug n'a été signalé. Les testeurs ont suggéré : un bouton pour noter l'application, une confirmation avant de quitter avec le bouton Retour, des captures d'écran du Play Store plus explicites, une visite guidée pour les nouveaux utilisateurs et la prise en charge d'autres langues.
+5. **Public visé**
+   Les tireurs sportifs en France : tir aux armes réglementaires (TAR, Fédération française de tir), tir à longue distance et tir avec des armes historiques. Kronos n'est pas une application de chasse et ne vend ni armes ni munitions.
+6. **Valeur apportée**
+   Kronos calcule hors ligne les corrections de tir (hausse et dérive en clics ou en centimètres) selon la distance, le vent et la météo, avec un moteur comparé à des données publiées par des fabricants de munitions. Il chronomètre les épreuves TAR avec les commandes officielles, compte les points sur les cibles, vérifie qu'une arme de poing respecte le règlement TAR, et tient un carnet de tir. Pas de compte, pas de publicité : les données restent sur le téléphone.
+7. **Installations la première année** : 1 000 – 10 000.
+8. **Modifications faites après le test**
+   Version 0.17.0 : bouton « Noter Kronos sur Google Play » dans les réglages ; le bouton Retour demande un second appui avant de quitter l'application, et ne la quitte pas pendant une épreuve chronométrée ; nouvelles captures d'écran du Play Store avec un titre qui explique chaque fonction. La visite guidée existait déjà (accueil en 3 étapes, que l'on peut passer ou revoir depuis les réglages). D'autres langues sont à l'étude, l'application suivant aujourd'hui les règlements français.
+9. **Comment avez-vous décidé que l'app était prête ?**
+   Aucun plantage ni bug pendant les 14 jours de test sur des appareils variés ; les calculs sont vérifiés par une suite de tests automatiques (comparaison à des valeurs publiées par Federal et Hornady et à un calculateur de référence jusqu'à 1 000 m) ; les suggestions des testeurs ont été intégrées dans la version 0.17.0, publiée sur le test fermé avant la demande.
+10. **Qu'avez-vous fait différemment cette fois ?** (si la question apparaît)
+    C'est ma première demande d'accès à la production pour cette application. J'ai converti l'application en app Android native avant le test et publié une mise à jour pendant le test pour tenir compte des retours.
