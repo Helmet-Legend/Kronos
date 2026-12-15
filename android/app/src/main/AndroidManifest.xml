@@ -42,5 +42,7 @@
          Capacitor demande les deux ; l'utilisateur peut n'accorder que la position approximative. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Achat intégré « Kronos Pro » (facturation Google Play, cordova-plugin-purchase). -->
+    <uses-permission android:name="com.android.vending.BILLING" />
     <!-- Pas d'autorisation CAMERA : la photo de cible passe par l'appareil photo du téléphone (sans autorisation). -->
 </manifest>
