@@ -9,6 +9,7 @@ import { checkPoing } from '../engine/poing.js';
 import { carnetSheet } from './carnet.js';
 import { impactPad, selectionBar } from './impacts.js';
 import { tipCard } from './aide.js';
+import { requirePro } from './pro.js';
 
 const TAR_TARGETS = ['C200', 'C200_50', 'C50'];
 const POING_TARGETS = ['C50', 'VITESSE'];
@@ -99,6 +100,7 @@ function startStop(ev) {
   buzz();
   if (m.countdown) { m.countdown = null; m.lastCount = null; m.cmd = null; }
   else if (m.paused) {
+    if (!m.counted) { m.counted = true; set((s) => M.countTar(s)); } // épreuve comptée à son premier départ (plafond gratuit)
     if (c.left >= ev.phases[c.index][1] - 0.5) { m.countdown = Date.now() + countdownS() * 1000; m.lastCount = null; beep(660, 1); toTop(); }
     else { m.start += Date.now() - m.pausedAt; m.paused = false; m.cmd = 'Feu !'; m.cmdKind = 'feu'; beep(1320, 300); }
     startTimer();
@@ -113,6 +115,7 @@ function matchCard(ev, gun) {
     return h('section', { class: 'card' },
       h('span', { class: 'label' }, 'Match'),
       h('div', { class: 'chips', style: { margin: '8px 0' } }, EVENTS.filter((e) => e.kind === (poing ? 'poing' : 'epaule')).map((e) => h('button', { class: 'chip', onClick: () => {
+        if (!requirePro('tar')) return;
         app.tarShots = []; app.tarSel = null;
         app.match = { eventId: e.id, start: Date.now(), paused: true, pausedAt: Date.now(), lastPhase: 0, per: {} };
         set((s) => ({ ...s, shot: { ...s.shot, dist: e.dist }, settings: { ...s.settings, tar: { ...tarOf(s), target: e.target } } }));

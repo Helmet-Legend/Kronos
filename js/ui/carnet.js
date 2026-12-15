@@ -5,6 +5,7 @@ import { app, set, closeSheet, openSheet, toast, confirm, metForCalc, compute, c
 import { cranAnglesCached } from '../engine/tangent.js';
 import { frame } from './sheets.js';
 import { tipCard } from './aide.js';
+import { requirePro } from './pro.js';
 import { impactPad, selectionBar } from './impacts.js';
 import { loadPhoto, defaultCorners, cornerEditor, rectifyPhoto } from './photo.js';
 import { groupStats, mpiUncertainty, turretClicks, coldBoreSummary, mmToMoa } from '../engine/grouping.js';
@@ -220,7 +221,7 @@ export function carnetSheet(gunId) {
     cold ? h('div', { class: 'notice info', style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
       h('b', { class: 'label', style: { color: 'var(--violet)' } }, cold.title), h('span', null, cold.txt), h('b', { style: { color: cold.regular ? 'var(--amber)' : 'var(--muted)' } }, cold.advice)) : null,
     h('div', { class: 'grid2' },
-      h('button', { class: 'btn primary', onClick: () => { ensureActive(); openSheet('session', sessionSheet); } }, '+ Nouvelle séance'),
+      h('button', { class: 'btn primary', onClick: () => { if (!requirePro('session', gun)) return; ensureActive(); openSheet('session', sessionSheet); } }, '+ Nouvelle séance'),
       h('button', { class: 'btn', onClick: () => { ensureActive(); openSheet('truing', () => truingSheet(null)); } }, 'Recaler la munition')),
     all.length ? h('h2', null, 'Historique · touchez une séance pour recaler') : h('p', { class: 'muted', style: { margin: '0', fontSize: '14px', lineHeight: '1.5' } }, 'Aucune séance pour l’instant. Après votre prochain tir, prenez la cible en photo ou utilisez la cible dessinée, puis touchez les impacts.'),
     all.map((x) => {

@@ -5,6 +5,7 @@ import { frame, field } from './sheets.js';
 import { encryptBackup, decryptBackup, isEncrypted, cryptoAvailable } from '../data/crypto.js';
 import { dateFr } from './format.js';
 import { isNative, saveTextFile, openPlayStore } from '../native.js';
+import { proCard } from './pro.js';
 
 const setSettings = (o) => set((s) => ({ ...s, settings: { ...s.settings, ...o } }));
 
@@ -93,6 +94,7 @@ export function renderReglages() {
   const wakeOk = isNative || (typeof navigator !== 'undefined' && 'wakeLock' in navigator);
 
   return h('main', null,
+    proCard(),
     h('section', { class: 'card' },
       h('div', { class: 'label', style: { marginBottom: '8px' } }, 'Thème'),
       h('div', { class: 'chips' },

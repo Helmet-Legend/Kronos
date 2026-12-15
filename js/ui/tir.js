@@ -7,6 +7,7 @@ import { meteoSheet, shotsSheet } from './sheets.js';
 import { sessionSheet, coldAdvice } from './carnet.js';
 import { confidence } from '../engine/confidence.js';
 import { tipCard } from './aide.js';
+import { requirePro } from './pro.js';
 
 const setShot = (o) => { buzz(); set((s) => ({ ...s, shot: { ...s.shot, ...o } })); };
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -141,7 +142,7 @@ export function renderTir() {
 
   const actions = h('div', { class: 'grid3 c-actions' },
     h('button', { class: 'btn', 'aria-label': 'Table de tir', onClick: () => ui({ view: 'table' }) }, h('span', { class: 'lg' }, 'Table de tir'), h('span', { class: 'sm' }, 'Table')),
-    h('button', { class: 'btn', 'aria-label': 'Saisir une séance', style: { borderColor: 'var(--amber)', color: 'var(--amber)' }, onClick: () => openSheet('session', sessionSheet) }, h('span', { class: 'lg' }, 'Saisir une séance'), h('span', { class: 'sm' }, 'Séance')),
+    h('button', { class: 'btn', 'aria-label': 'Saisir une séance', style: { borderColor: 'var(--amber)', color: 'var(--amber)' }, onClick: () => { if (requirePro('session')) openSheet('session', sessionSheet); } }, h('span', { class: 'lg' }, 'Saisir une séance'), h('span', { class: 'sm' }, 'Séance')),
     h('button', { class: 'btn', 'aria-label': 'Compter des coups', onClick: () => openSheet('shots', shotsSheet) }, h('span', { class: 'lg' }, 'Compter des coups'), h('span', { class: 'sm' }, 'Coups')));
 
   return h('main', { class: 'tir' }, tipCard(['hud', 'zone', 'wind']), metPill, hero, stats, confCard, dist, wind, angle, notes.length ? h('div', { class: 'c-notes', style: { display: 'flex', flexDirection: 'column', gap: '8px' } }, notes) : null, actions);

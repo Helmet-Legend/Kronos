@@ -43,6 +43,30 @@ export function defaultState() {
   };
 }
 
+/* ---------- Kronos Pro : plafonds de la version gratuite ----------
+   Rien n'est jamais effacé ni verrouillé : seul l'ajout au-delà du plafond demande Pro
+   (une sauvegarde importée avec plus d'armes ou de séances reste entière). */
+export const FREE = { guns: 3, sessions: 3, tarPerDay: 1 };
+
+/** Séances saisies dans le carnet (les séries enregistrées depuis l'écran TAR ne comptent pas). */
+export const carnetCount = (gun) => (gun.sessions || []).filter((x) => x.event == null && x.aim == null).length;
+
+/** Épreuves chronométrées démarrées aujourd'hui. */
+export const tarToday = (settings, d = todayIso()) => (settings.tarDay && settings.tarDay.d === d ? settings.tarDay.n || 0 : 0);
+
+/** Compte une épreuve chronométrée démarrée. */
+export function countTar(s, d = todayIso()) {
+  return { ...s, settings: { ...s.settings, tarDay: { d, n: tarToday(s.settings, d) + 1 } } };
+}
+
+/** Motif affiché si l'ajout dépasse la version gratuite, sinon null. kind : 'gun' | 'session' | 'tar'. */
+export function freeLimit(s, kind, gun = activeGun(s), d = todayIso()) {
+  if (kind === 'gun' && s.guns.length >= FREE.guns) return 'La version gratuite garde ' + FREE.guns + ' armes. Vos armes actuelles restent intactes.';
+  if (kind === 'session' && carnetCount(gun) >= FREE.sessions) return FREE.sessions + ' séances de carnet par arme dans la version gratuite. Les séances déjà notées restent lisibles et servent toujours au recalage.';
+  if (kind === 'tar' && tarToday(s.settings, d) >= FREE.tarPerDay) return 'L’épreuve chronométrée gratuite du jour est faite. Revenez demain, ou passez à Pro. Le tir libre sur la cible reste illimité.';
+  return null;
+}
+
 export const activeGun = (s) => s.guns.find((g) => g.id === s.gunId) || s.guns[0];
 export const activeLoad = (g) => g.loads.find((l) => l.id === g.loadId) || g.loads[0];
 

@@ -110,3 +110,21 @@ test('rappel de sauvegarde : 20 modifications ou 30 jours', () => {
   const s = M.backupDone({ ...M.defaultState(), settings: { ...M.defaultState().settings, changesSinceBackup: 30 } }, '2026-11-22T12:00:00Z');
   assert.equal(s.settings.changesSinceBackup, 0); assert.equal(s.settings.lastBackupIso, '2026-11-22T12:00:00Z');
 });
+
+test('Kronos Pro : plafonds de la version gratuite', () => {
+  const s = M.defaultState();
+  assert.equal(M.freeLimit(s, 'gun'), null, '2 armes d’exemple : on peut en ajouter une');
+  const s3 = { ...s, guns: [...s.guns, M.newGun()] };
+  assert.match(M.freeLimit(s3, 'gun'), /3 armes/);
+  let g = M.activeGun(s);
+  for (let i = 0; i < 3; i++) g = M.addSession(g, { dist: 100, loadId: g.loadId, target: 'C200', coldFirst: false, shots: [{ x: 0, y: 0 }] });
+  // une série enregistrée depuis l'écran TAR ne compte pas
+  g = M.addSession(g, { dist: 200, loadId: g.loadId, target: 'C200', coldFirst: false, event: '810', aim: 'centre', offset: { x: 0, y: 0 }, shots: [{ x: 0, y: 0 }] });
+  assert.equal(M.carnetCount(g), 3);
+  assert.match(M.freeLimit(M.replaceGun(s, g), 'session', g), /3 séances/);
+  assert.equal(M.freeLimit(s, 'tar', undefined, '2026-12-15'), null);
+  const t = M.countTar(s, '2026-12-15');
+  assert.ok(M.freeLimit(t, 'tar', undefined, '2026-12-15'));
+  assert.equal(M.freeLimit(t, 'tar', undefined, '2026-12-16'), null, 'nouvelle épreuve gratuite le lendemain');
+  assert.equal(M.tarToday(M.countTar(t, '2026-12-15').settings, '2026-12-15'), 2);
+});

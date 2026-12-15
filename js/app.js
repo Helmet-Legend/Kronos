@@ -13,8 +13,9 @@ import { renderReglages } from './ui/reglages.js';
 import { renderTar } from './ui/tar.js';
 import { profileSheet, meteoSheet, shotsSheet, confirmSheet } from './ui/sheets.js';
 import { onboardingOverlay, helpSheet } from './ui/aide.js';
+import * as pro from './pro.js';
 
-const VERSION = '0.17.1';
+const VERSION = '0.18.0';
 
 export const app = {
   state: M.defaultState(),
@@ -185,7 +186,7 @@ export async function start() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') requestWake(); else flushSave(); });
   window.addEventListener('pagehide', flushSave);
   // app Android : pas de service worker (fichiers embarqués, mises à jour par Google Play), bouton retour géré
-  if (native.isNative) native.installNative(backButton);
+  if (native.isNative) { native.installNative(backButton); pro.refresh().then(render); }
   else if ('serviceWorker' in navigator && location.protocol !== 'file:') setupUpdates();
 }
 
