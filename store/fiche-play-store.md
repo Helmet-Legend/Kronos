@@ -55,6 +55,9 @@ CARNET DE SÉANCE
 • Recalage de la vitesse ou du coefficient balistique sur vos impacts
 • Chronographe, développement de charge (vos propres mesures, aucune donnée de charge fournie), compteur de coups
 
+KRONOS PRO (ACHAT UNIQUE, FACULTATIF)
+Toutes les fonctions sont gratuites, dans la limite de 3 armes, 3 séances de carnet par arme et une épreuve chronométrée par jour. Kronos Pro lève ces limites, une fois pour toutes, sans abonnement. Rien n'est jamais effacé ni verrouillé.
+
 AU STAND
 • Fonctionne entièrement hors ligne
 • Météo automatique en un toucher (facultative)
@@ -86,11 +89,11 @@ Réponses proposées. Relisez chaque question au moment de remplir : les intitul
 
 **Annonces** : Non, l'application ne contient pas d'annonces.
 
-**Accès à l'application** : Toutes les fonctionnalités sont accessibles sans identifiants.
+**Accès à l'application** (depuis la v0.18.0) : « Toutes les fonctionnalités ou certaines d'entre elles sont limitées », puis ajouter des instructions : nom « Kronos Pro » ; nom d'utilisateur « (aucun) » ; mot de passe : le code d'accès d'examen (connu de l'éditeur, jamais écrit dans le dépôt) ; autres informations : « Réglages › Kronos Pro › Code d'accès : saisissez le code puis Valider. Toutes les fonctions Pro sont débloquées sans achat. » Avant la v0.18.0 : toutes les fonctionnalités sont accessibles sans identifiants.
 
 **Public cible** : 18 ans et plus. Cela évite les règles des applications pour enfants, et convient à une application de tir.
 
-**Classification du contenu** (questionnaire IARC) : catégorie « Toutes les autres types d'applications » (ou « Référence, actualités ou éducation »). Répondez honnêtement aux questions : pas de violence, pas de contenu sexuel, pas de jeux d'argent, pas d'échanges entre utilisateurs, pas d'achat. S'il y a une question sur les armes, indiquez que l'application traite d'armes réelles dans un cadre de tir sportif, sans violence.
+**Classification du contenu** (questionnaire IARC) : catégorie « Toutes les autres types d'applications » (ou « Référence, actualités ou éducation »). Répondez honnêtement aux questions : pas de violence, pas de contenu sexuel, pas de jeux d'argent, pas d'échanges entre utilisateurs. Achats numériques : Oui depuis la v0.18.0 (Kronos Pro). S'il y a une question sur les armes, indiquez que l'application traite d'armes réelles dans un cadre de tir sportif, sans violence.
 
 **Sécurité des données** :
 - Données collectées ou partagées : Oui.
@@ -102,7 +105,7 @@ Réponses proposées. Relisez chaque question au moment de remplir : les intitul
   - Finalité : Fonctionnalités de l'application.
 - Données chiffrées en transit : Oui (HTTPS).
 - Suppression des données : l'éditeur ne conserve aucune donnée ; tout s'efface dans l'application (Réglages, « Réinitialiser ») ou en la désinstallant.
-- Aucun autre type de données (pas de photos envoyées, pas d'identifiants, pas de contacts, pas d'informations financières).
+- Aucun autre type de données (pas de photos envoyées, pas d'identifiants, pas de contacts, pas d'informations financières). L'achat de Kronos Pro passe par la facturation Google Play : Kronos ne reçoit que « acheté ou non », sans donnée de paiement ni identifiant, donc pas d'« Historique des achats » à déclarer (à relire au moment de remplir).
 
 **Applications d'actualités, santé, finance, gouvernement** : Non.
 
@@ -227,3 +230,21 @@ Le service fournit des réponses toutes faites, mais certaines ne sont pas vraie
    Aucun plantage ni bug pendant les 14 jours de test sur des appareils variés ; les calculs sont vérifiés par une suite de tests automatiques (comparaison à des valeurs publiées par Federal et Hornady et à un calculateur de référence jusqu'à 1 000 m) ; les suggestions des testeurs ont été intégrées dans la version 0.17.0, publiée sur le test fermé avant la demande.
 10. **Qu'avez-vous fait différemment cette fois ?** (si la question apparaît)
     C'est ma première demande d'accès à la production pour cette application. J'ai converti l'application en app Android native avant le test et publié une mise à jour pendant le test pour tenir compte des retours.
+
+---
+
+## 7. Kronos Pro : achat unique (v0.18.0)
+
+Décidé le 15/12/2026 : achat unique à 2,99 €, toutes les fonctions gratuites avec des plafonds (`FREE` dans `js/data/model.js` : 3 armes, 3 séances de carnet par arme, 1 épreuve chronométrée par jour ; les séries enregistrées depuis l'écran TAR ne comptent pas dans le carnet). Rien n'est effacé ni verrouillé : seul l'ajout au-delà du plafond ouvre la fenêtre Kronos Pro. Le site web garde les mêmes plafonds, sans achat (lien vers Google Play).
+
+Côté code : `js/pro.js` (cordova-plugin-purchase, produit `kronos_pro`, `finish()` confirme l'achat sans serveur ; état gardé dans `localStorage` `kronos.pro`, hors de l'état de l'app : il ne part pas dans les sauvegardes), `js/ui/pro.js` (fenêtre, `requirePro()`, carte des Réglages). Code d'accès d'examen : seule son empreinte SHA-256 est dans `js/pro.js`.
+
+Étapes dans la Play Console :
+1. **Profil de paiement** (Monétiser › Configuration de la monétisation) : IBAN et informations fiscales. Obligatoire pour vendre.
+2. **Envoyer une version avec l'autorisation BILLING** (v0.17.1 ou plus, sur Alpha suffit) : sans elle, la page Produits ponctuels est bloquée.
+3. **Créer le produit** (Monétiser › Produits › Produits ponctuels) : identifiant `kronos_pro` (définitif), nom « Kronos Pro », description « Armes, séances de carnet et épreuves chronométrées sans limite. Achat unique. », prix 2,99 €, puis Activer.
+4. **Testeurs de licence** (Paramètres › Test de licence) : ajouter votre compte Google pour acheter en test sans être débité.
+5. **Accès à l'application** : donner le code d'examen (partie 2).
+6. Tester sur Alpha : achat, réinstallation puis « Restaurer mon achat », remboursement (Pro retiré au lancement suivant).
+
+À régler avant de vendre (audit de novembre) : licence commerciale d'Open-Meteo ou autre source météo ; médiateur de la consommation.

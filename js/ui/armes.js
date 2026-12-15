@@ -3,6 +3,7 @@ import { h, icon } from './dom.js';
 import { num, int, dateFr } from './format.js';
 import { app, set, ui, openSheet, confirm, toast, M } from '../app.js';
 import { gunSheet, loadSheet, catalogSheet, shotsSheet } from './sheets.js';
+import { requirePro } from './pro.js';
 import { millerSg } from '../engine/solver.js';
 import { carnetSheet, sessionStats } from './carnet.js';
 import { mmToMoa } from '../engine/grouping.js';
@@ -33,7 +34,7 @@ function gunList(s) {
           h('small', null, int(g.counter.total) + ' coups au total · ' + int(g.counter.since) + ' depuis le nettoyage')),
         g.id === s.gunId ? h('span', { class: 'label', style: { color: 'var(--amber)' } }, 'active') : null);
     }),
-    h('button', { class: 'btn block', style: { borderStyle: 'dashed', color: 'var(--amber)' }, onClick: () => openSheet('gun-new', () => gunSheet(null)) }, '+ Ajouter une arme'));
+    h('button', { class: 'btn block', style: { borderStyle: 'dashed', color: 'var(--amber)' }, onClick: () => { if (requirePro('gun')) openSheet('gun-new', () => gunSheet(null)); } }, '+ Ajouter une arme'));
 }
 
 function gunDetail(g) {

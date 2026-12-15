@@ -2,6 +2,7 @@
 import { h } from './dom.js';
 import { app, set, ui, openSheet, closeSheet, toast } from '../app.js';
 import { frame, gunSheet } from './sheets.js';
+import { requirePro } from './pro.js';
 
 export const TIPS = {
   hud: ['Lire le poste de tir', 'Les grands chiffres sont les corrections à appliquer : tournez la tourelle du nombre de clics indiqué, dans le sens indiqué. Avec une hausse graduée, Kronos indique le cran et de combien viser plus haut ou plus bas.'],
@@ -56,7 +57,7 @@ export function onboardingOverlay() {
   const finish = () => {
     step = 1;
     setSettings({ onboardingDone: true });
-    if (choice === 'add') { ui({ view: 'armes', armeId: null }); openSheet('gun-new', () => gunSheet(null)); }
+    if (choice === 'add') { ui({ view: 'armes', armeId: null }); if (requirePro('gun')) openSheet('gun-new', () => gunSheet(null)); }
   };
   let content;
   if (step === 1) content = [
