@@ -1,6 +1,6 @@
 {
   "name": "kronos",
-  "version": "0.17.0",
+  "version": "0.17.1",
   "description": "Kronos : calculateur balistique hors ligne pour le tir sportif (PWA sans dépendance ; Capacitor seulement pour l'app Android)",
   "type": "module",
   "private": true,
@@ -16,7 +16,8 @@
     "@capacitor/browser": "^8.0.5",
     "@capacitor/core": "^8.6.3",
     "@capacitor/filesystem": "^8.1.6",
-    "@capacitor/share": "^8.0.3"
+    "@capacitor/share": "^8.0.3",
+    "cordova-plugin-purchase": "^13.20.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.3"
