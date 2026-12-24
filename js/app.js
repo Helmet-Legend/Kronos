@@ -15,7 +15,7 @@ import { profileSheet, meteoSheet, shotsSheet, confirmSheet } from './ui/sheets.
 import { onboardingOverlay, helpSheet } from './ui/aide.js';
 import * as pro from './pro.js';
 
-const VERSION = '0.18.0';
+const VERSION = '0.18.1';
 
 export const app = {
   state: M.defaultState(),
