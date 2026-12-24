@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="true"
@@ -39,9 +40,10 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Météo automatique : position approximative envoyée à Open-Meteo, seulement à la demande (voir confidentialite.html).
-         Capacitor demande les deux ; l'utilisateur peut n'accorder que la position approximative. -->
+         Position approximative seulement (v0.18.1) : MainActivity ne demande que ACCESS_COARSE_LOCATION,
+         et la position exacte est retirée même si une bibliothèque la déclarait. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
     <!-- Achat intégré « Kronos Pro » (facturation Google Play, cordova-plugin-purchase). -->
     <uses-permission android:name="com.android.vending.BILLING" />
     <!-- Pas d'autorisation CAMERA : la photo de cible passe par l'appareil photo du téléphone (sans autorisation). -->
