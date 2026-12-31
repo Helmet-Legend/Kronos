@@ -1,6 +1,6 @@
 {
   "name": "kronos",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "description": "Kronos : calculateur balistique hors ligne pour le tir sportif (PWA sans dépendance ; Capacitor seulement pour l'app Android)",
   "type": "module",
   "private": true,
